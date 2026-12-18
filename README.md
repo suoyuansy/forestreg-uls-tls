@@ -55,3 +55,17 @@ python -m forestreg.register --data ../ForestReg --out runs
 ```
 
 不指定样地时处理启动时已齐全的所有样地。每个 runs/Sxx.json 单独保存输入、初始、精配准矩阵，以及匹配数量、初值来源、逐级迭代状态、覆盖率、内点 RMSE 与耗时。重跑同编号会更新该文件，比较不同实验时用不同 --out。
+
+## 7. 点云查看
+
+![S14 输入、初值和精配准结果](docs/assets/S14.png)
+
+S14 的橙色是 TLS，青色是 ULS。第一列可以看见两条错开的地面，第三列两条地面基本重合。白色仅表示投影重合，仍须检查三维误差。图像由 ForestReg 点云降采样、投影和着色生成，来源及授权见第 4 节。
+
+```powershell
+python -m forestreg.view --plots S14
+python -m forestreg.view --plots S14 --show
+python -m forestreg.view
+```
+
+默认在 runs 中为已配准样地输出 PNG。加 --show 打开三维窗口，鼠标拖动旋转，数字 1、2、3 切换输入、粗配准和 ICP，T 和 U 分别切换地基、机载点云的显示。配准前可用 --show 查看原始输入的降采样版本。
