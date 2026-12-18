@@ -2,9 +2,11 @@
 
 ## 1. 数据和运行入口
 
+先按 [README 环境配置](../README.md#setup) 创建环境。运行根目录 main.py 默认处理 S14，演示结果在 runs/demo。使用 VS Code 的批量运行配置时，输入输出统一使用 runs/batch。下表列出手动调用各子命令的默认值。
+
 | 参数 | 默认值 | 说明 |
 |---|---|---|
-| --data | 仓库同级 ForestReg | cloud、register、view 使用，保留难度和样地目录 |
+| --data | 仓库同级 ForestReg | demo、cloud、register、view 使用，保留难度和样地目录 |
 | --prepare | 未开启 | cloud 可紧接样地编号，空列表表示全部已就绪样地 |
 | --plots | 所有完整样地 | register、view 可传一个或多个编号，例如 S14 S03 |
 | --out | 仓库内 runs | register 输出目录。不同实验使用不同目录 |
@@ -12,14 +14,14 @@
 | --truth | 无默认值 | 仅 evaluate 可用，指定公开参考 CSV |
 | --show | 未开启 | view 显示可旋转的三维点云，可在配准前使用 |
 
-从仓库根目录执行。相对路径以终端当前目录为准。并行运行同一实验可能覆盖同名输出，建议逐样地串行。第一轮试验可以用以下命令重现，评价命令需要本地参考文件。
+从仓库根目录执行。手动指定的相对路径以终端当前目录为准。并行运行同一实验可能覆盖同名输出，建议逐样地串行。第一轮试验可以用以下命令重现，评价命令需要本地参考文件。
 
 ```powershell
 conda activate forestreg
-python -m forestreg.cloud --prepare S14 S02 S03 S05 S08 S09
-python -m forestreg.register --plots S14 S02 S03 S05 S08 S09 --out runs/baseline
-python -m forestreg.view --runs runs/baseline --plots S14 S02 S03 S05 S08 S09
-python -m forestreg.evaluate --runs runs/baseline --truth ../ForestReg-evaluation/ground_truth.csv
+python main.py cloud --prepare S14 S02 S03 S05 S08 S09
+python main.py register --plots S14 S02 S03 S05 S08 S09 --out runs/baseline
+python main.py view --runs runs/baseline --plots S14 S02 S03 S05 S08 S09
+python main.py evaluate --runs runs/baseline --truth ../ForestReg-evaluation/ground_truth.csv
 ```
 
 ## 2. 实现中的参数
