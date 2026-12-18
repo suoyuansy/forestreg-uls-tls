@@ -60,9 +60,13 @@ def evaluate(folder, truth):
         writer.writerows(records)
 
 
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--runs", type=Path, default=Path("runs"))
+def main(argv=None):
+    parser = argparse.ArgumentParser(prog="python main.py evaluate")
+    parser.add_argument("--runs", type=Path, default=Path(__file__).resolve().parents[1] / "runs")
     parser.add_argument("--truth", type=Path, required=True)
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     evaluate(args.runs, args.truth)
+
+
+if __name__ == "__main__":
+    main()

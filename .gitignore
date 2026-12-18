@@ -15,5 +15,7 @@ cache/
 runs/
 results/
 truth/
-.vscode/
+.vscode/*
+!.vscode/launch.json
+.wheelhouse/
 .idea/

@@ -46,8 +46,12 @@ def export(folder, target):
         writer.writerows(records)
 
 
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--runs", type=Path, default=Path("runs"))
-    args = parser.parse_args()
+def main(argv=None):
+    parser = argparse.ArgumentParser(prog="python main.py export")
+    parser.add_argument("--runs", type=Path, default=Path(__file__).resolve().parents[1] / "runs")
+    args = parser.parse_args(argv)
     export(args.runs, args.runs / "submission.csv")
+
+
+if __name__ == "__main__":
+    main()

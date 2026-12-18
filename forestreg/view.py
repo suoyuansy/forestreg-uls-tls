@@ -127,15 +127,19 @@ def interactive(plot, src, dst, report):
     plt.show()
 
 
-def main():
-    parser = argparse.ArgumentParser()
+def main(argv=None):
+    parser = argparse.ArgumentParser(prog="python main.py view")
     parser.add_argument("--data", type=Path, default=DATA)
     parser.add_argument("--runs", type=Path, default=ROOT / "runs")
     parser.add_argument("--plots", nargs="+")
     parser.add_argument("--show", action="store_true")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     files = pairs(args.data)
+    if not files:
+        parser.error(f"No complete TLS/ULS pairs found in {args.data}")
     for plot in args.plots or files:
+        if plot not in files:
+            parser.error(f"Missing pair {plot} in {args.data}")
         path = args.runs / (plot + ".json")
         report = json.loads(path.read_text()) if path.exists() else None
         if not report and not args.show:
@@ -151,4 +155,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-

@@ -92,16 +92,24 @@ def read(path, size=FINE, chunk=500_000, cache=CACHE):
     return np.load(target, allow_pickle=False)
 
 
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
+def main(argv=None):
+    parser = argparse.ArgumentParser(prog="python main.py cloud")
     parser.add_argument("--data", type=Path, default=DATA)
     parser.add_argument("--prepare", nargs="*", help="Cache all complete pairs or selected IDs")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     available = pairs(args.data)
+    if not available:
+        parser.error(f"No complete TLS/ULS pairs found in {args.data}")
+    print(f"{len(available)}/17 complete plots:", ", ".join(available))
     for plot in (args.prepare or available):
+        if plot not in available:
+            parser.error(f"Missing pair {plot} in {args.data}")
         for file in available[plot]:
             h = inspect(file)
             print(plot, file.stem, h.point_count, h.mins.round(2), h.maxs.round(2), flush=True)
             if args.prepare is not None:
                 print("  voxels", len(read(file)), flush=True)
 
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,108 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "S14 · 配准和绘图",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/main.py",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "args": [
+        "demo"
+      ]
+    },
+    {
+      "name": "S14 · 查看三维结果",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/main.py",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "args": [
+        "view",
+        "--runs",
+        "runs/demo",
+        "--plots",
+        "S14",
+        "--show"
+      ]
+    },
+    {
+      "name": "检查已到齐的样地",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/main.py",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "args": [
+        "cloud"
+      ]
+    },
+    {
+      "name": "批量配准 · 当前完整样地",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/main.py",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "args": [
+        "register",
+        "--out",
+        "runs/batch"
+      ]
+    },
+    {
+      "name": "批量绘图",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/main.py",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "args": [
+        "view",
+        "--runs",
+        "runs/batch"
+      ]
+    },
+    {
+      "name": "独立评价 · 批量结果",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/main.py",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "args": [
+        "evaluate",
+        "--runs",
+        "runs/batch",
+        "--truth",
+        "../ForestReg-evaluation/ground_truth.csv"
+      ]
+    },
+    {
+      "name": "导出 · 需要 17 组结果",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/main.py",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "args": [
+        "export",
+        "--runs",
+        "runs/batch"
+      ]
+    },
+    {
+      "name": "运行测试",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/main.py",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "args": [
+        "test"
+      ]
+    }
+  ]
+}

@@ -64,12 +64,12 @@ def align(src, dst):
                 matrices={k: t.tolist() for k, t in results.items()})
 
 
-def main():
-    parser = argparse.ArgumentParser()
+def main(argv=None):
+    parser = argparse.ArgumentParser(prog="python main.py register")
     parser.add_argument("--data", type=Path, default=DATA)
     parser.add_argument("--out", type=Path, default=RUNS)
     parser.add_argument("--plots", nargs="+")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     inputs = pairs(args.data)
     if not inputs:
         parser.error("No complete LAS pairs found")
