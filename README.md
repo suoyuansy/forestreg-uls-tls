@@ -69,3 +69,12 @@ python -m forestreg.view
 ```
 
 默认在 runs 中为已配准样地输出 PNG。加 --show 打开三维窗口，鼠标拖动旋转，数字 1、2、3 切换输入、粗配准和 ICP，T 和 U 分别切换地基、机载点云的显示。配准前可用 --show 查看原始输入的降采样版本。
+
+## 8. 独立评价与提交
+
+```powershell
+python -m forestreg.evaluate --runs runs --truth ../ForestReg-evaluation/ground_truth.csv
+python -m forestreg.export --runs runs
+```
+
+第一条可选，仅读取已生成的 JSON 和参考表，输出本地 evaluation.csv。没有参考表仍可运行配准、查看和导出。第二条仅在 17 个预测完整且合法时生成 submission.csv。上传前还应查看 init、退化标志和剖面，合法矩阵不保证精度。
