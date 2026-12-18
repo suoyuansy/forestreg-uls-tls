@@ -46,3 +46,12 @@ python -m unittest discover -s tests
 ```
 
 不带 --prepare 只读文件头。带该选项且未指定编号时，逐对处理当前已完整下载的文件。缓存保存在 cache/。
+
+## 6. 配准
+
+```powershell
+python -m forestreg.register --plots S14
+python -m forestreg.register --data ../ForestReg --out runs
+```
+
+不指定样地时处理启动时已齐全的所有样地。每个 runs/Sxx.json 单独保存输入、初始、精配准矩阵，以及匹配数量、初值来源、逐级迭代状态、覆盖率、内点 RMSE 与耗时。重跑同编号会更新该文件，比较不同实验时用不同 --out。
