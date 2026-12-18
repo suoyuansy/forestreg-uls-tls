@@ -35,3 +35,14 @@ conda activate forestreg
 数据由 Liu 等发布，采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。本仓库不分发点云、参考矩阵或可直接提交的答案。不得用人工对应点或真值构造预测。
 
 W. Liu et al., [Benchmarking ULS-TLS Point Cloud Registration Algorithms in Forest Environments](https://doi.org/10.1109/TGRS.2025.3569061), IEEE TGRS, 63, 2025. [在线评测](https://huggingface.co/spaces/lewisciro66/ForestReg-Eval)。
+
+## 5. 检查输入与测试
+
+```powershell
+python -m forestreg.cloud
+python -m forestreg.cloud --prepare S14
+python -m forestreg.cloud --data ../ForestReg --prepare
+python -m unittest discover -s tests
+```
+
+不带 --prepare 只读文件头。带该选项且未指定编号时，逐对处理当前已完整下载的文件。缓存保存在 cache/。
