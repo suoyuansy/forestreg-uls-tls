@@ -1,6 +1,6 @@
 # ForestReg ULS–TLS
 
-给定同一森林样地的地基点云 TLS 和无人机点云 ULS，自动求出 **TLS → ULS** 的 4 × 4 刚体变换矩阵，平移单位为米。首版使用分块读取、体素降采样、FPFH 特征匹配、RANSAC 和多尺度点到平面 ICP。
+给定同一森林样地的地基点云 TLS 和无人机点云 ULS，自动求出 **TLS → ULS** 的 4 × 4 刚体变换矩阵，平移单位为米。默认采用植被密度栅格互相关估计航向和平移，再用多尺度点到平面 ICP 求解六自由度变换。首版 FPFH + RANSAC 可用 `--method fpfh` 单独复现。
 
 **从 [main.py](main.py) 开始。** 在 VS Code 中直接运行该文件会用 S14 做一次配准并出图。演示不读取真值，不会覆盖批量实验，也不会上传结果。
 
@@ -74,7 +74,7 @@ python main.py test
 | 库 | 版本 | 用途 |
 |---|---|---|
 | NumPy | 2.2.6 | 坐标、体素统计、特征直方图与矩阵运算 |
-| SciPy | 1.15.3 | 最近邻查询、旋转与数值计算 |
+| SciPy | 1.15.3 | 地形近似、FFT、最近邻搜索与旋转计算 |
 | laspy | 2.5.4 | 文件头、分块读取及坐标还原 |
 | Matplotlib | 3.10.9 | 对照图与三维交互 |
 
@@ -162,14 +162,21 @@ python main.py cloud --prepare
 
 ### 5.2 计算 TLS → ULS 变换
 
-只选择下方一种范围运行。第一条可复现首批 6 组，第二条处理启动时所有完整样地。不同实验用不同目录，避免混用预测。
+第一条运行新版，处理当前所有完整样地。第二条为可选对照，按相同范围运行首版。两种方法分目录保存，已有首版文件的 runs/batch 可改用一个新目录，并相应修改后续 --runs。
 
 ```powershell
-python main.py register --plots S14 S02 S03 S05 S08 S09 --out runs/baseline
-python main.py register --out runs/batch
+python main.py register --method canopy --out runs/batch
+python main.py register --method fpfh --out runs/baseline
 ```
 
-FPFH 描述局部表面，RANSAC 通过匹配点提出刚体候选。程序还会比较单位矩阵和高度分位数对齐，按双向几何距离选初值。ICP 在 0.8、0.4、0.2 m 三层上迭代减小点到平面误差。实际初值来源记在 init，不能假定所有样地都采用 RANSAC 候选。
+新版用一片林地的空间分布确定初值。机载点多落在冠顶，地基点多落在树干上，局部形状不易对应。两侧都能观测到的林隙和树群位置为粗配准提供了另一种依据。
+
+1. 将 0.2 m 体素质心投到 0.5 m 网格。以格内最低高程估计地形，补空后做灰度开运算和平滑，统计高于局部地面 1.2 m 的体素数。
+2. 对计数取 log(1+n)，在有效扫描范围内减去局部背景，避免把扫描边界当成林隙。
+3. 扫描整圈航向，用 FFT 互相关同时搜索水平平移。按 2°、0.25°、0.05° 逐步细化。重叠地面高差中位数给出垂直平移。
+4. 在 0.8、0.4、0.2 m 三层分别运行点到平面 ICP，允许横滚和俯仰修正。日志包含相关峰值、初始航向、参与高差估计的网格数和各层迭代记录。
+
+本地固定参数复核覆盖 S01–S17，旧版精配准达标 6/17，新版粗配准 16/17、精配准 17/17。所有样地都在开发期间参与过评价，结果仅描述该基准。新方法假定两侧竖轴大致一致，林隙稀少或倾斜明显时需另行验证。
 
 后续命令按批量目录 runs/batch 演示。若运行的是首批实验，把后续 --runs 的参数换成 runs/baseline。重跑会更新同名文件。下载期间新到齐的数据，可用 `python main.py register --plots S11 S12 --out runs/batch` 这样的命令补跑对应编号。
 
@@ -206,6 +213,8 @@ python main.py export --runs runs/batch
 | cache/*.npy | 分块降采样缓存，源文件或采样尺度变化会产生新缓存 |
 | runs/demo/S14.json 和 S14.png | 直接运行 main.py 的预测和对照图 |
 | runs/batch/Sxx.json | 批量预测的矩阵、初值来源、各级迭代状态及耗时 |
+| Mixed registration methods 或 different method | 对两种方法使用不同目录，按同一方法补全所有样地 |
+| No usable vegetation contrast | 检查是否有足够的离地植被，或另行试验 --method fpfh |
 | runs/batch/Sxx.png | 批量对照图 |
 | runs/batch/evaluation.csv | 仅本地独立评价生成 |
 | runs/batch/submission.csv | 满足完整性检查后导出的提交文件 |

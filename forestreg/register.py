@@ -8,6 +8,7 @@ import numpy as np
 from scipy.spatial import cKDTree
 from scipy.spatial.transform import Rotation
 
+from . import canopy
 from .cloud import DATA, ROOT, pairs, read, centroids
 from .geometry import apply, coarse, normals, subset, dot
 
@@ -47,9 +48,14 @@ def measure(p, tree, T, threshold=.4):
                 rmse=float(np.sqrt(np.mean(d[good]**2))) if good.any() else None)
 
 
-def align(src, dst):
+def align(src, dst, method="canopy"):
     rng = np.random.default_rng(42)
-    T, info = coarse(src, dst, rng)
+    if method == "canopy":
+        T, info = canopy.coarse(src, dst)
+    elif method == "fpfh":
+        T, info = coarse(src, dst, rng)
+    else:
+        raise ValueError("Unknown registration method")
     results = dict(raw=np.eye(4), coarse=T)
     trace = []
     for size, limit, iters in LEVELS:
@@ -69,11 +75,15 @@ def main(argv=None):
     parser.add_argument("--data", type=Path, default=DATA)
     parser.add_argument("--out", type=Path, default=RUNS)
     parser.add_argument("--plots", nargs="+")
+    parser.add_argument("--method", choices=["canopy", "fpfh"], default="canopy")
     args = parser.parse_args(argv)
     inputs = pairs(args.data)
     if not inputs:
         parser.error("No complete LAS pairs found")
     args.out.mkdir(parents=True, exist_ok=True)
+    for prior in args.out.glob("S??.json"):
+        if json.loads(prior.read_text(encoding="utf8")).get("method", "fpfh") != args.method:
+            parser.error("Output folder contains a different method. Choose another --out.")
     for plot in args.plots or inputs:
         if plot not in inputs:
             parser.error(f"Missing pair {plot}")
@@ -81,8 +91,8 @@ def main(argv=None):
         files = inputs[plot]
         print("Processing", plot, flush=True)
         x, y = (read(f) for f in files)
-        report = align(x, y)
-        report.update(id=plot, seconds=round(time.perf_counter()-t, 2),
+        report = align(x, y, args.method)
+        report.update(id=plot, method=args.method, seconds=round(time.perf_counter()-t, 2),
                       voxels=[len(x), len(y)], difficulty=files[0].parents[1].name.split("Difficulty")[0])
         tmp = args.out / f"{plot}.partial"
         tmp.write_text(json.dumps(report, indent=2, allow_nan=False), encoding="utf8")

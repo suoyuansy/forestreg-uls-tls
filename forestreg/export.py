@@ -31,6 +31,8 @@ def predictions(folder):
         rows[f.stem] = row
     if not rows:
         raise ValueError("No saved predictions")
+    if len({row.get("method", "fpfh") for row in rows.values()}) != 1:
+        raise ValueError("Mixed registration methods. Use one runs folder per method.")
     return rows
 
 

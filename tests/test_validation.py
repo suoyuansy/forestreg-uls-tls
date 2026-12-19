@@ -44,3 +44,7 @@ class Validation(unittest.TestCase):
             self.assertEqual(rows[0], ["id"] + COLUMNS)
             self.assertEqual([r[0] for r in rows[1:]], IDS)
             self.assertEqual(len(rows[-1]), 17)
+            row["method"] = "canopy"
+            (folder / "S17.json").write_text(json.dumps(row))
+            with self.assertRaisesRegex(ValueError, "Mixed registration methods"):
+                export(folder, out)
